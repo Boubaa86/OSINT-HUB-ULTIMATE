@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f"><meta name="description" content="NOVA AI — assistant intelligent propulsé par NOVA MODEL.">
+<title>NOVA AI</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#0d1b2b;--panel2:#10243a;--line:#1d3852;--cyan:#39d8ef;--text:#edf7ff;--muted:#91a9bd;--danger:#ff7d8b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#123b58 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(135deg,#29cce5,#1685bd);color:#00111b;font-weight:750}button:disabled{opacity:.5;cursor:wait}
+.shell{max-width:980px;margin:auto;padding:20px 16px 32px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#42e6fa,#1764a5);display:grid;place-items:center;color:#03111e;font-weight:900;font-size:20px;box-shadow:0 0 30px #27cce544}.brand h1{font-size:20px;letter-spacing:2px;margin:0}.brand small{color:var(--muted)}.status{font-size:12px;color:#8ce9f4;border:1px solid #1d566a;border-radius:99px;padding:6px 10px}
+.card{background:#0b1928eF;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 55px #0005}.auth{max-width:440px;margin:8vh auto}.auth h2{margin:0 0 6px;font-size:25px}.sub{color:var(--muted);margin:0 0 20px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:13px;color:#b8cbd9}.field input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#071321;color:var(--text);outline:none}.field input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #39d8ef18}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.secondary{background:#142a40;color:#d9efff;border:1px solid var(--line)}.msg{min-height:22px;color:var(--muted);font-size:13px;margin-top:12px}.error{color:var(--danger)}.chat{display:none;min-height:72vh;flex-direction:column}.chathead{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:14px}.chathead h2{margin:0;font-size:18px}.chathead small{color:var(--muted)}#messages{flex:1;display:flex;flex-direction:column;gap:14px;padding:20px 0;min-height:48vh}.bubble{max-width:85%;padding:13px 15px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#123d56;border:1px solid #1b6685}.assistant{align-self:flex-start;background:#102338;border:1px solid #24415a}.welcome{color:var(--muted);text-align:center;margin:auto;max-width:440px}.welcome strong{display:block;color:var(--text);font-size:22px;margin-bottom:7px}.composer{display:flex;gap:10px;align-items:flex-end;border-top:1px solid var(--line);padding-top:15px}.composer textarea{flex:1;resize:vertical;min-height:48px;max-height:150px;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:#071321;color:var(--text);outline:none;font:inherit}.foot{text-align:center;color:#71899e;font-size:12px;margin-top:16px}.hidden{display:none!important}
+@media(max-width:600px){.shell{padding:14px 11px}.card{padding:16px}.auth{margin:5vh auto}.bubble{max-width:94%}.top{margin-bottom:15px}}
+</style>
+</head>
+<body><main class="shell">
+<header class="top"><div class="brand"><div class="logo">N</div><div><h1>NOVA AI</h1><small>Explore. Create. Imagine.</small></div></div><div class="status" id="status">● Système prêt</div></header>
+<section class="card auth" id="auth">
+<h2>Bienvenue dans NOVA</h2><p class="sub">Connecte-toi pour discuter avec NOVA MODEL 2.1.</p>
+<div class="field"><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="email" placeholder="toi@exemple.fr"></div>
+<div class="field"><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" placeholder="6 caractères minimum"></div>
+<div class="actions"><button id="login">Se connecter</button><button class="secondary" id="signup">Créer un compte</button></div><div class="msg" id="authMsg" aria-live="polite"></div>
+</section>
+<section class="card chat" id="chat">
+<div class="chathead"><div><h2>Conversation</h2><small id="who"></small></div><button class="secondary" id="logout">Déconnexion</button></div>
+<div id="messages"><div class="welcome"><strong>Bonjour, je suis NOVA.</strong>Pose-moi une question, je suis là pour t'aider.</div></div>
+<div class="composer"><textarea id="prompt" rows="1" placeholder="Écris ton message à NOVA…"></textarea><button id="send">Envoyer</button></div>
+<div class="msg" id="chatMsg" aria-live="polite"></div>
+</section><div class="foot">NOVA AI · Interface indépendante · Connexion sécurisée via Supabase</div>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL='https://bkafwwkfosdqrhgummff.supabase.co';
+const SUPABASE_KEY='sb_publishable_mxKzpUpR1k1EaNK4ow47lQ_xfe-BUaB';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const setStatus=t=>$('status').textContent='● '+t;
+function showAuth(){ $('auth').classList.remove('hidden');$('chat').style.display='none'; }
+function showChat(session){ $('auth').classList.add('hidden');$('chat').style.display='flex';$('who').textContent=session.user.email||'Compte connecté';setStatus('Connecté');loadHistory(); }
+function say(text,role){const box=document.createElement('div');box.className='bubble '+role;box.textContent=text;$('messages').appendChild(box);$('messages').scrollTop=$('messages').scrollHeight;}
+function historyKey(){return 'nova-chat-history-v1';}
+function loadHistory(){ $('messages').innerHTML='';let arr=[];try{arr=JSON.parse(localStorage.getItem(historyKey())||'[]')}catch{}if(!arr.length){const w=document.createElement('div');w.className='welcome';w.innerHTML='<strong>Bonjour, je suis NOVA.</strong>Pose-moi une question, je suis là pour t’aider.';$('messages').appendChild(w);return;}for(const m of arr)say(m.content,m.role);}
+function saveMessage(content,role){let arr=[];try{arr=JSON.parse(localStorage.getItem(historyKey())||'[]')}catch{}arr.push({content,role});localStorage.setItem(historyKey(),JSON.stringify(arr.slice(-80)));}
+async function auth(mode){$('authMsg').textContent='';$('authMsg').className='msg';const email=$('email').value.trim(),password=$('password').value;if(!email||!password){$('authMsg').textContent='Entre ton e-mail et ton mot de passe.';return;} $('login').disabled=$('signup').disabled=true;try{const result=mode==='signup'?await supabase.auth.signUp({email,password}):await supabase.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(mode==='signup'&&!result.data.session){$('authMsg').textContent='Compte créé. Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.';}else if(result.data.session)showChat(result.data.session);}catch(e){$('authMsg').textContent=e.message||'Connexion impossible.';$('authMsg').classList.add('error');}finally{$('login').disabled=$('signup').disabled=false;}}
+$('login').onclick=()=>auth('login');$('signup').onclick=()=>auth('signup');
+$('logout').onclick=async()=>{await supabase.auth.signOut();showAuth();setStatus('Déconnecté');};
+async function send(){const text=$('prompt').value.trim();if(!text)return;const {data:{session}}=await supabase.auth.getSession();if(!session){showAuth();return;}$('prompt').value='';$('send').disabled=true;$('chatMsg').textContent='NOVA réfléchit…';$('chatMsg').className='msg';say(text,'user');saveMessage(text,'user');try{const {data,error}=await supabase.functions.invoke('nova-chat',{body:{message:text,conversation_id:'web-'+session.user.id}});if(error)throw error;const reply=data?.reply||'Je n’ai pas reçu de réponse.';say(reply,'assistant');saveMessage(reply,'assistant');setStatus('NOVA connectée');}catch(e){const message=e.message||'Erreur de communication avec nova-chat.';say('Erreur : '+message,'assistant');$('chatMsg').textContent='Vérifie que Kaggle et le tunnel Cloudflare sont toujours actifs.';$('chatMsg').classList.add('error');}finally{$('send').disabled=false;if(!$('chatMsg').classList.contains('error'))$('chatMsg').textContent='';}}
+$('send').onclick=send;$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+supabase.auth.onAuthStateChange((_event,session)=>{if(session)showChat(session);else showAuth();});
+const {data:{session}}=await supabase.auth.getSession();if(session)showChat(session);else showAuth();
+</script></body></html>
