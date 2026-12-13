@@ -14,7 +14,7 @@ header{height:66px;display:flex;align-items:center;justify-content:flex-start;bo
 .brand{display:flex;align-items:center;gap:10px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#69f0f7,#2386c8);display:grid;place-items:center;color:#06121e;font-weight:900;font-size:20px;box-shadow:0 0 24px #35d7e533}
 .brand strong{letter-spacing:2px;font-size:16px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.6px}
 .status{color:#7ee9bc;font-size:12px;display:flex;align-items:center;gap:6px}.dot{width:7px;height:7px;border-radius:50%;background:#57dfa5;box-shadow:0 0 10px #57dfa5}
-main{width:100%;max-width:800px;margin:0 auto;flex:1;display:flex;flex-direction:column;min-height:0}.sideMenu{display:none;position:fixed;z-index:30;inset:0 auto 0 0;width:min(82vw,320px);background:#0d1727;border-right:1px solid var(--line);padding:20px;overflow:auto}.sideMenu.open{display:block}.sideMenu button{display:block;width:100%;text-align:left;padding:12px;margin:8px 0;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px}.sideMenu h3{color:var(--cyan)}
+main{width:100%;max-width:800px;margin:0 auto;flex:1;display:flex;flex-direction:column;min-height:0}.sideMenu{display:none;position:fixed;z-index:30;inset:0 auto 0 0;width:min(82vw,320px);background:#0d1727;border-right:1px solid var(--line);padding:20px;overflow:auto}.sideMenu.open{display:block}.sideMenu button{display:block;width:100%;text-align:left;padding:12px;margin:8px 0;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px}.sideMenu h3{color:var(--cyan)}.memoryItem{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px;margin:8px 0;font-size:13px;overflow-wrap:anywhere}.memoryItem button{width:auto;display:inline-block;margin:7px 0 0;padding:6px 9px;color:var(--danger);border-color:#653543}.emptyMemory{color:var(--muted);font-size:13px;padding:10px 0}
 .auth{margin:auto;width:min(100%,420px);background:#101a2beF;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 20px 70px #0006}
 .auth h1{margin:0 0 4px;font-size:26px}.sub{color:var(--muted);margin:0 0 20px}.field{width:100%;padding:13px 14px;margin:7px 0;background:#091321;border:1px solid var(--line);border-radius:12px;color:var(--text);outline:none}.field:focus{border-color:var(--cyan)}
 .primary{background:linear-gradient(100deg,#43dce9,#58aeea);color:#06121e;border:0;border-radius:12px;padding:13px 17px;font-weight:750}.auth .primary{width:100%;margin-top:10px}.linkbtn{border:0;background:none;color:var(--cyan);padding:10px}
@@ -27,7 +27,7 @@ main{width:100%;max-width:800px;margin:0 auto;flex:1;display:flex;flex-direction
 @media(min-width:700px){.shell{padding-left:24px;padding-right:24px}.messages{padding-top:32px}.auth{padding:30px}}
 </style>
 </head>
-<body><nav class="sideMenu" id="sideMenu"><h3>NOVA · MENU</h3><button id="newChat">＋ Nouvelle discussion</button><button id="historyMenu">🕘 Historique des discussions</button><button id="memoryMenu">🧠 Mémoire</button><button id="closeMenu">✕ Fermer le menu</button><div id="historyItems"></div></nav><div class="shell">
+<body><nav class="sideMenu" id="sideMenu"><h3>NOVA · MENU</h3><button id="newChat">＋ Nouvelle discussion</button><button id="historyMenu">🕘 Historique des discussions</button><button id="memoryMenu">🧠 Mémoire</button><button id="closeMenu">✕ Fermer le menu</button><div id="historyItems"></div><section id="memoryPanel" hidden><h3>🧠 Mémoire de NOVA</h3><p class="note">Les souvenirs sont privés à ton compte et réutilisés dans les prochaines discussions.</p><input class="field" id="memoryInput" maxlength="2000" placeholder="Ex. Je préfère les réponses courtes…"><button class="primary" id="saveMemory" style="width:100%">Enregistrer un souvenir</button><div class="error" id="memoryError"></div><div id="memoryItems"></div></section></nav><div class="shell">
 <header><button class="menuBtn" id="menuToggle" aria-label="Menus et historique">☰</button><div class="brand"><div class="logo">N</div><div><strong>NOVA AI</strong><small>EXPLORE · CREATE · IMAGINE</small></div></div><div class="status headerRight"><span class="dot"></span> NOVA 2.1</div></header>
 <main>
 <section class="auth" id="auth">
@@ -49,9 +49,10 @@ main{width:100%;max-width:800px;margin:0 auto;flex:1;display:flex;flex-direction
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL='https://bkafwwkfosdqrhgummff.supabase.co';
 const SUPABASE_KEY='sb_publishable_mxKzpUpR1k1EaNK4ow47lQ_xfe-BUaB';
-const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:localStorage,storageKey:'nova-ai-auth'}});
 const $=id=>document.getElementById(id);
-let conversationId=crypto.randomUUID(),busy=false,conversationLog=[];\nfunction showHistory(){const el=$('historyItems');el.innerHTML='';let list=[];try{list=JSON.parse(localStorage.getItem('nova_history')||'[]')}catch{}list.forEach(item=>{const b=document.createElement('button');b.textContent=item.title;b.onclick=()=>{conversationId=item.id;$('messages').innerHTML='';item.messages.forEach(m=>addMessage(m.role,m.text));conversationLog=item.messages.slice();$('sideMenu').classList.remove('open')};el.append(b)});}\nfunction saveHistory(){if(!conversationLog.length)return;let list=[];try{list=JSON.parse(localStorage.getItem('nova_history')||'[]')}catch{}list=[{id:conversationId,title:(conversationLog.find(m=>m.role==='user')?.text||'Discussion').slice(0,45),messages:conversationLog},...list.filter(i=>i.id!==conversationId)].slice(0,40);try{localStorage.setItem('nova_history',JSON.stringify(list))}catch{}showHistory();}
+let conversationId=crypto.randomUUID(),busy=false,conversationLog=[];
+function showHistory(){const el=$('historyItems');el.innerHTML='';let list=[];try{list=JSON.parse(localStorage.getItem('nova_history')||'[]')}catch{}list.forEach(item=>{const b=document.createElement('button');b.textContent=item.title;b.onclick=()=>{conversationId=item.id;$('messages').innerHTML='';item.messages.forEach(m=>addMessage(m.role,m.text));conversationLog=item.messages.slice();$('sideMenu').classList.remove('open')};el.append(b)});}\nfunction saveHistory(){if(!conversationLog.length)return;let list=[];try{list=JSON.parse(localStorage.getItem('nova_history')||'[]')}catch{}list=[{id:conversationId,title:(conversationLog.find(m=>m.role==='user')?.text||'Discussion').slice(0,45),messages:conversationLog},...list.filter(i=>i.id!==conversationId)].slice(0,40);try{localStorage.setItem('nova_history',JSON.stringify(list))}catch{}showHistory();}
 function showChat(session){$('auth').style.display='none';$('chat').style.display='flex';$('who').textContent=session.user.email||'Connecté';}
 function showAuth(){$('chat').style.display='none';$('auth').style.display='block';}
 async function refresh(){const {data:{session}}=await supabase.auth.getSession();if(session)showChat(session);else showAuth();}
@@ -60,7 +61,37 @@ $('signup').onclick=async()=>{ $('authError').textContent='';const {data,error}=
 $('logout').onclick=async()=>{await supabase.auth.signOut();conversationId=crypto.randomUUID();$('messages').innerHTML='<div class="welcome" id="welcome"><div class="orb">✦</div><h2>Bonjour, je suis NOVA.</h2><p>Pose-moi une question, demande une explication ou aide-moi à réfléchir avec toi.</p></div>';await refresh();};
 function addMessage(role,text,record=true){$('welcome')?.remove();const wrap=document.createElement('div');wrap.className='msg '+(role==='user'?'user':'assistant');const av=document.createElement('div');av.className='avatar';av.textContent=role==='user'?'TOI':'N';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;wrap.append(av,bubble);$('messages').append(wrap);$('messages').scrollTop=$('messages').scrollHeight;if(record)conversationLog.push({role,text});return bubble;}
 async function send(){const message=$('prompt').value.trim();if(!message||busy)return;busy=true;$('prompt').value='';addMessage('user',message);const pending=addMessage('assistant','NOVA réfléchit…');$('send').disabled=true;try{const {data,error}=await supabase.functions.invoke('nova-chat',{body:{message,conversation_id:conversationId}});if(error)throw error;if(!data||!data.reply)throw new Error(data?.error||'Réponse vide du serveur.');conversationId=data.conversation_id||conversationId;pending.textContent=data.reply;conversationLog.push({role:'assistant',text:data.reply});saveHistory();}catch(e){pending.textContent='Impossible de joindre NOVA pour le moment. '+(e.message||'Vérifie la connexion et réessaie.');}finally{busy=false;$('send').disabled=false;$('prompt').focus();$('messages').scrollTop=$('messages').scrollHeight;}}
-$('send').onclick=send;$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')send();});$('menuToggle').onclick=()=>{$('sideMenu').classList.add('open');showHistory()};$('closeMenu').onclick=()=>{$('sideMenu').classList.remove('open')};$('newChat').onclick=()=>{conversationId=crypto.randomUUID();conversationLog=[];$('messages').innerHTML='<div class="welcome" id="welcome"><div class="orb">✦</div><h2>Bonjour, je suis NOVA.</h2><p>Pose-moi une question, demande une explication ou aide-moi à réfléchir avec toi.</p></div>';$('sideMenu').classList.remove('open')};$('historyMenu').onclick=showHistory;$('memoryMenu').onclick=()=>{$('sideMenu').classList.remove('open');$('prompt').value='Affiche les souvenirs enregistrés sur moi.';$('prompt').focus()};
+$('send').onclick=send;$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')send();});$('menuToggle').onclick=()=>{$('sideMenu').classList.add('open');showHistory()};$('closeMenu').onclick=()=>{$('sideMenu').classList.remove('open')};$('newChat').onclick=()=>{conversationId=crypto.randomUUID();conversationLog=[];$('messages').innerHTML='<div class="welcome" id="welcome"><div class="orb">✦</div><h2>Bonjour, je suis NOVA.</h2><p>Pose-moi une question, demande une explication ou aide-moi à réfléchir avec toi.</p></div>';$('sideMenu').classList.remove('open')};$('historyMenu').onclick=showHistory;async function showMemories(){
+  $('historyItems').style.display='none';$('memoryPanel').hidden=false;$('memoryError').textContent='Chargement…';$('memoryItems').innerHTML='';
+  const {data:{user},error:userError}=await supabase.auth.getUser();
+  if(userError||!user){$('memoryError').textContent='Reconnecte-toi pour consulter ta mémoire.';return;}
+  const {data,error}=await supabase.from('nova_memories').select('id,memory,category,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
+  if(error){$('memoryError').textContent='Impossible de charger la mémoire : '+error.message;return;}
+  $('memoryError').textContent='';
+  if(!data?.length){$('memoryItems').innerHTML='<p class="emptyMemory">Aucun souvenir enregistré pour le moment.</p>';return;}
+  data.forEach(item=>{
+    const card=document.createElement('div');card.className='memoryItem';
+    const content=document.createElement('div');content.textContent=item.memory;
+    const del=document.createElement('button');del.textContent='Supprimer';del.onclick=async()=>{
+      const {error:deleteError}=await supabase.from('nova_memories').delete().eq('id',item.id).eq('user_id',user.id);
+      if(deleteError){$('memoryError').textContent='Suppression impossible : '+deleteError.message;return;}
+      card.remove();if(!$('memoryItems').children.length)$('memoryItems').innerHTML='<p class="emptyMemory">Aucun souvenir enregistré pour le moment.</p>';
+    };
+    card.append(content,del);$('memoryItems').append(card);
+  });
+}
+$('memoryMenu').onclick=()=>{showMemories();};
+$('saveMemory').onclick=async()=>{
+  const memory=$('memoryInput').value.trim();if(!memory)return;
+  $('memoryError').textContent='Enregistrement…';
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user){$('memoryError').textContent='Reconnecte-toi pour enregistrer un souvenir.';return;}
+  const {error}=await supabase.from('nova_memories').insert({user_id:user.id,memory,category:'general'});
+  if(error){$('memoryError').textContent='Enregistrement impossible : '+error.message;return;}
+  $('memoryInput').value='';await showMemories();
+};
+$('historyMenu').onclick=()=>{$('memoryPanel').hidden=true;$('historyItems').style.display='block';showHistory();};
+$('newChat').onclick=()=>{$('memoryPanel').hidden=true;$('historyItems').style.display='block';};
 supabase.auth.onAuthStateChange((_event,session)=>{if(session)showChat(session);else showAuth();});
 refresh();
 </script></body></html>
