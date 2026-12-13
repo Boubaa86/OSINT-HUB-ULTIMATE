@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<meta name="description" content="NOVA AI — assistant intelligent personnel.">
+<title>NOVA AI</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--panel2:#142238;--line:#223550;--cyan:#54e4f2;--text:#edf7ff;--muted:#91a7bc;--danger:#ff7888}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#12334a 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100dvh}
+button,input{font:inherit}button{cursor:pointer}.shell{max-width:980px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#69f0f7,#2386c8);display:grid;place-items:center;color:#06121e;font-weight:900;font-size:20px;box-shadow:0 0 24px #35d7e533}
+.brand strong{letter-spacing:2px;font-size:16px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.6px}
+.status{color:#7ee9bc;font-size:12px;display:flex;align-items:center;gap:6px}.dot{width:7px;height:7px;border-radius:50%;background:#57dfa5;box-shadow:0 0 10px #57dfa5}
+main{width:100%;max-width:800px;margin:0 auto;flex:1;display:flex;flex-direction:column;min-height:0}
+.auth{margin:auto;width:min(100%,420px);background:#101a2beF;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 20px 70px #0006}
+.auth h1{margin:0 0 4px;font-size:26px}.sub{color:var(--muted);margin:0 0 20px}.field{width:100%;padding:13px 14px;margin:7px 0;background:#091321;border:1px solid var(--line);border-radius:12px;color:var(--text);outline:none}.field:focus{border-color:var(--cyan)}
+.primary{background:linear-gradient(100deg,#43dce9,#58aeea);color:#06121e;border:0;border-radius:12px;padding:13px 17px;font-weight:750}.auth .primary{width:100%;margin-top:10px}.linkbtn{border:0;background:none;color:var(--cyan);padding:10px}
+.note{font-size:12px;color:var(--muted);margin-top:14px}.error{color:var(--danger);font-size:13px;min-height:20px;margin-top:8px}
+#chat{display:none;flex:1;min-height:0;flex-direction:column}.toolbar{display:flex;justify-content:space-between;align-items:center;padding:13px 0;color:var(--muted);font-size:12px}.toolbar button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.messages{flex:1;overflow:auto;padding:20px 2px 16px;display:flex;flex-direction:column;gap:15px;min-height:280px}
+.welcome{text-align:center;margin:auto;max-width:470px;padding:25px 10px}.welcome .orb{width:64px;height:64px;margin:0 auto 15px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#6cf3f1,#287fc2);color:#06121e;font-size:30px;box-shadow:0 0 45px #48d8ed33}.welcome h2{margin:0;font-size:25px}.welcome p{color:var(--muted)}
+.msg{display:flex;gap:10px;max-width:90%;align-items:flex-start}.msg.user{align-self:flex-end;flex-direction:row-reverse}.avatar{width:30px;height:30px;flex:0 0 30px;border-radius:10px;display:grid;place-items:center;background:#17364a;color:var(--cyan);font-size:12px;font-weight:800}.user .avatar{background:#263149;color:#d9e8ff}.bubble{padding:11px 14px;border:1px solid var(--line);border-radius:5px 16px 16px 16px;background:var(--panel);white-space:pre-wrap;overflow-wrap:anywhere}.user .bubble{background:#173049;border-radius:16px 5px 16px 16px}
+.composer{padding:10px 0 16px}.composebox{display:flex;gap:9px;align-items:flex-end;background:var(--panel);border:1px solid #2a405a;border-radius:17px;padding:8px}.composebox input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);padding:10px 7px}.send{width:42px;height:42px;border:0;border-radius:12px;background:var(--cyan);color:#07121d;font-weight:900;font-size:18px}.foot{text-align:center;color:#647b91;font-size:10px;padding:0 0 12px}
+@media(min-width:700px){.shell{padding-left:24px;padding-right:24px}.messages{padding-top:32px}.auth{padding:30px}}
+</style>
+</head>
+<body><div class="shell">
+<header><div class="brand"><div class="logo">N</div><div><strong>NOVA AI</strong><small>EXPLORE · CREATE · IMAGINE</small></div></div><div class="status"><span class="dot"></span> NOVA 2.1</div></header>
+<main>
+<section class="auth" id="auth">
+<h1>Bienvenue dans NOVA</h1><p class="sub">Connecte-toi pour commencer à discuter.</p>
+<input class="field" id="email" type="email" autocomplete="email" placeholder="Adresse e-mail">
+<input class="field" id="password" type="password" autocomplete="current-password" placeholder="Mot de passe">
+<button class="primary" id="login">Se connecter</button>
+<button class="linkbtn" id="signup">Créer un compte</button>
+<div class="error" id="authError"></div><p class="note">Ton compte est géré de manière sécurisée par Supabase.</p>
+</section>
+<section id="chat">
+<div class="toolbar"><span id="who">Connecté</span><button id="logout">Déconnexion</button></div>
+<div class="messages" id="messages"><div class="welcome" id="welcome"><div class="orb">✦</div><h2>Bonjour, je suis NOVA.</h2><p>Pose-moi une question, demande une explication ou aide-moi à réfléchir avec toi.</p></div></div>
+<div class="composer"><div class="composebox"><input id="prompt" type="text" maxlength="4000" placeholder="Écris ton message à NOVA…"><button class="send" id="send" aria-label="Envoyer">↑</button></div></div>
+</section>
+</main><div class="foot">NOVA AI · Interface indépendante · Les réponses peuvent nécessiter quelques instants.</div>
+</div>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL='https://bkafwwkfosdqrhgummff.supabase.co';
+const SUPABASE_KEY='sb_publishable_mxKzpUpR1k1EaNK4ow47lQ_xfe-BUaB';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let conversationId=crypto.randomUUID(),busy=false;
+function showChat(session){$('auth').style.display='none';$('chat').style.display='flex';$('who').textContent=session.user.email||'Connecté';}
+function showAuth(){$('chat').style.display='none';$('auth').style.display='block';}
+async function refresh(){const {data:{session}}=await supabase.auth.getSession();if(session)showChat(session);else showAuth();}
+$('login').onclick=async()=>{ $('authError').textContent='';const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)$('authError').textContent=error.message;else await refresh();};
+$('signup').onclick=async()=>{ $('authError').textContent='';const {data,error}=await supabase.auth.signUp({email:$('email').value.trim(),password:$('password').value});if(error)$('authError').textContent=error.message;else $('authError').textContent=data.session?'Compte créé.':'Compte créé : vérifie ton e-mail pour confirmer ton inscription.';};
+$('logout').onclick=async()=>{await supabase.auth.signOut();conversationId=crypto.randomUUID();$('messages').innerHTML='<div class="welcome" id="welcome"><div class="orb">✦</div><h2>Bonjour, je suis NOVA.</h2><p>Pose-moi une question, demande une explication ou aide-moi à réfléchir avec toi.</p></div>';await refresh();};
+function addMessage(role,text){$('welcome')?.remove();const wrap=document.createElement('div');wrap.className='msg '+(role==='user'?'user':'assistant');const av=document.createElement('div');av.className='avatar';av.textContent=role==='user'?'TOI':'N';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;wrap.append(av,bubble);$('messages').append(wrap);$('messages').scrollTop=$('messages').scrollHeight;return bubble;}
+async function send(){const message=$('prompt').value.trim();if(!message||busy)return;busy=true;$('prompt').value='';addMessage('user',message);const pending=addMessage('assistant','NOVA réfléchit…');$('send').disabled=true;try{const {data,error}=await supabase.functions.invoke('nova-chat',{body:{message,conversation_id:conversationId}});if(error)throw error;if(!data||!data.reply)throw new Error(data?.error||'Réponse vide du serveur.');conversationId=data.conversation_id||conversationId;pending.textContent=data.reply;}catch(e){pending.textContent='Impossible de joindre NOVA pour le moment. '+(e.message||'Vérifie la connexion et réessaie.');}finally{busy=false;$('send').disabled=false;$('prompt').focus();$('messages').scrollTop=$('messages').scrollHeight;}}
+$('send').onclick=send;$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+supabase.auth.onAuthStateChange((_event,session)=>{if(session)showChat(session);else showAuth();});
+refresh();
+</script></body></html>
